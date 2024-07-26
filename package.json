@@ -1,0 +1,50 @@
+{
+  "name": "stock-market-india-by-secret-mindtech",
+  "version": "1.0.0",
+  "description": "\"An API Library which fetches data from Bombay Stock Exchange and National Stock Exchange and returns data in JSON format.\"",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon app.js 3000",
+    "dev": "nodemon -e js --exec babel-node app.js  --require dotenv/config"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maanavshah/stock-market-india.git"
+  },
+  "keywords": [
+    "api",
+    "indian",
+    "stock",
+    "market",
+    "exchange",
+    "api",
+    "BSE",
+    "NSE",
+    "node",
+    "express"
+  ],
+  "author": "Preet Patel",
+  "license": "",
+  "homepage": "https://github.com/maanavshah/stock-market-india#readme",
+  "dependencies": {
+    "axios": "0.18.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.16.4",
+    "loadash": "^1.0.0",
+    "moment": "^2.30.1",
+    "nodemon": "^3.1.4",
+    "pg": "^8.12.0",
+    "sequelize": "^6.37.3",
+    "smartapi-javascript": "^1.0.23",
+    "tulind": "^0.8.20"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.17.6",
+    "@babel/core": "^7.17.8",
+    "@babel/node": "^7.16.8",
+    "@babel/plugin-proposal-class-properties": "7.16.7",
+    "@babel/plugin-proposal-object-rest-spread": "^7.17.3",
+    "@babel/preset-env": "7.16.11"
+  }
+}
