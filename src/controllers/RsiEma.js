@@ -1,4 +1,6 @@
 import tulind from 'tulind'
+// const { Parser } = require('json2csv')
+// import fs from 'fs'
 import { Sequelize, Op } from 'sequelize'
 import moment from 'moment'
 import HistoricalData from '../models/HistoricalData'
@@ -7,12 +9,11 @@ import { SmartAPI, WebSocket, WebSocketV2 } from 'smartapi-javascript'
 let smart_api = new SmartAPI({
   api_key: 'HmfhgMkd',
   access_token:
-    'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VybmFtZSI6IlZJQlUyNjAxIiwicm9sZXMiOjAsInVzZXJ0eXBlIjoiVVNFUiIsInRva2VuIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmWVdOalpYTnpYM1J2YTJWdUlpd2laMjFmYVdRaU9qRXdNaXdpYzI5MWNtTmxJam9pTXlJc0ltUmxkbWxqWlY5cFpDSTZJalF5TVRBelptUmhMVFV3WXpNdE16bGtZeTA1TTJabUxUUXhNR1V4TnpjeE1tVmtNeUlzSW10cFpDSTZJblJ5WVdSbFgydGxlVjkyTVNJc0ltOXRibVZ0WVc1aFoyVnlhV1FpT2pFd01pd2ljSEp2WkhWamRITWlPbnNpWkdWdFlYUWlPbnNpYzNSaGRIVnpJam9pWVdOMGFYWmxJbjE5TENKcGMzTWlPaUowY21Ga1pWOXNiMmRwYmw5elpYSjJhV05sSWl3aWMzVmlJam9pVmtsQ1ZUSTJNREVpTENKbGVIQWlPakUzTWpJd09ESTFNeklzSW01aVppSTZNVGN5TVRrNE9UUXhPU3dpYVdGMElqb3hOekl4T1RnNU5ERTVMQ0pxZEdraU9pSTNZbU5rWVdabU15MWlOREppTFRSbVkyWXRPRGRsTXkxa1ltWXpNMlV5Tm1KaVlqSWlmUS5uRlVCd2lCQlh5UTNDbGU2WUdCSGJBeFczSlI0TnFHa1c5ZWt6alhrRWtiVnFiVnNjQnlsOXJlUjdORjFVZDRRcjJlcll0VUJiRXNWeUFvZkhNTkF6eTd0VDdtb1pVdmRVYTBfTnNZWjF1ejFPa3R5S3dUWjhyTzRJNGt0OW5MekZ1RTV1U0lFUW54ZDBSb2Uta3dmRWV3V2c5b1N0YkhEeG45dDg5d2FIUVUiLCJBUEktS0VZIjoiSG1maGdNa2QiLCJpYXQiOjE3MjE5ODk0NzksImV4cCI6MTcyMjA4MjUzMn0.te3qzk8MQwmPZfbmxgohWVhmuxVMb6A5WLt4v4OgByBBzpc2-gJ2vMWOOI8X1VN4OU6JGFFBy6P3Iz8KhiAaVQ',
+    'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VybmFtZSI6IlZJQlUyNjAxIiwicm9sZXMiOjAsInVzZXJ0eXBlIjoiVVNFUiIsInRva2VuIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmWVdOalpYTnpYM1J2YTJWdUlpd2laMjFmYVdRaU9qRXdNaXdpYzI5MWNtTmxJam9pTXlJc0ltUmxkbWxqWlY5cFpDSTZJalF5TVRBelptUmhMVFV3WXpNdE16bGtZeTA1TTJabUxUUXhNR1V4TnpjeE1tVmtNeUlzSW10cFpDSTZJblJ5WVdSbFgydGxlVjkyTVNJc0ltOXRibVZ0WVc1aFoyVnlhV1FpT2pFd01pd2ljSEp2WkhWamRITWlPbnNpWkdWdFlYUWlPbnNpYzNSaGRIVnpJam9pWVdOMGFYWmxJbjE5TENKcGMzTWlPaUowY21Ga1pWOXNiMmRwYmw5elpYSjJhV05sSWl3aWMzVmlJam9pVmtsQ1ZUSTJNREVpTENKbGVIQWlPakUzTWpJNU5URTFOREFzSW01aVppSTZNVGN5TWpnMk1qWXpOQ3dpYVdGMElqb3hOekl5T0RZeU5qTTBMQ0pxZEdraU9pSTFNemN4TldZeU5DMWhORGcxTFRReE5EZ3RZV1ExTmkxaE56QTJORGhrTWpnMU5tWWlmUS5TZ3dMQW1hcG52YU1kak9Pa1RKd3VCNnd0UjdkV042bUhYN0MwTEtSb3FGQVBLUjl5VzFubi1wdTlibXFsNUpKNW9feS0wd1c1SUFsSTBWcWVrVGVyMWtWX0FyQjZTaldlN3JOM0tCRkRRZFRqZzNQQVp1cEU4QzJHN3hUU1FCUF8wTmN2R2YtZjJaMlY1Mmo4TTduS2dwM2paZ09zQ1JzWTZvTjIwc2lRZDAiLCJBUEktS0VZIjoiSG1maGdNa2QiLCJpYXQiOjE3MjI4NjI2OTQsImV4cCI6MTcyMjk1MTU0MH0.rbxpalVoqGxmJBYp5CIinlvrnVXdbCDQOVAEXz-I8pyM7JXj6Re68oaSCSloj-rn6fhAhExEObBUYhxrohMJIQ',
   refresh_token:
     'eyJhbGciOiJIUzUxMiJ9.eyJ0b2tlbiI6IlJFRlJFU0gtVE9LRU4iLCJSRUZSRVNILVRPS0VOIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmY21WbWNtVnphRjkwYjJ0bGJpSXNJbWR0WDJsa0lqb3dMQ0prWlhacFkyVmZhV1FpT2lJNE5UUmhZalkzWmkwNFpqWmhMVE5rTVdZdE9HVmpNaTFtWkdZNVpqZzNPREUwWkRVaUxDSnJhV1FpT2lKMGNtRmtaVjlyWlhsZmRqRWlMQ0p2Ylc1bGJXRnVZV2RsY21sa0lqb3dMQ0pwYzNNaU9pSnNiMmRwYmw5elpYSjJhV05sSWl3aWMzVmlJam9pVmtsQ1ZUSTJNREVpTENKbGVIQWlPakUzTWpJeE5qSXhPVE1zSW01aVppSTZNVGN5TVRrNE9UTXpNeXdpYVdGMElqb3hOekl4T1RnNU16TXpMQ0pxZEdraU9pSXlNVGhqT1RNNU5TMDJZVGRpTFRRNU56SXRPVGt3TUMxbU1UYzFZMlZrWVRJM05UVWlmUS5nUHZOb2dSYU9EUE1YaEl5dnFjT05XdXhFazZHUFhxMDBiYjl4VzRVelJfYlFMV2hwMXl4SEFwY0dHNGtYNkhBeWZReUpORWdkLXBJaHlsOXJNWmg3ZGhhWDdmSGlWZEgtWTlBTHdaMXB0cGpLdWRUM3FERGRpcGdTRzFJNURQVzRlOEROU3B6N1ZHYW9RUUZZU0E1OWNRYlNpaUxsS2xaVUJRYXBFWjE0czQiLCJpYXQiOjE3MjE5ODkzOTN9.fHX7rxakkoRyklDP3WprWiW2mRPTSvJ6LuBjiznLCyNwklF0riR9gN0Z_A92Mv4PoOVW39btdmTdXhdrvIn6sg',
 })
 
-// https://secretmindtech.com/?auth_token=eyJhbGciOiJIUzUxMiJ9.eyJ1c2VybmFtZSI6IlZJQlUyNjAxIiwicm9sZXMiOjAsInVzZXJ0eXBlIjoiVVNFUiIsInRva2VuIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmWVdOalpYTnpYM1J2YTJWdUlpd2laMjFmYVdRaU9qRXdNaXdpYzI5MWNtTmxJam9pTXlJc0ltUmxkbWxqWlY5cFpDSTZJamcxTkdGaU5qZG1MVGhtTm1FdE0yUXhaaTA0WldNeUxXWmtaamxtT0RjNE1UUmtOU0lzSW10cFpDSTZJblJ5WVdSbFgydGxlVjkyTVNJc0ltOXRibVZ0WVc1aFoyVnlhV1FpT2pFd01pd2ljSEp2WkhWamRITWlPbnNpWkdWdFlYUWlPbnNpYzNSaGRIVnpJam9pWVdOMGFYWmxJbjE5TENKcGMzTWlPaUowY21Ga1pWOXNiMmRwYmw5elpYSjJhV05sSWl3aWMzVmlJam9pVmtsQ1ZUSTJNREVpTENKbGVIQWlPakUzTWpJd09ETTRPVE1zSW01aVppSTZNVGN5TVRrNE56STFNQ3dpYVdGMElqb3hOekl4T1RnM01qVXdMQ0pxZEdraU9pSmlPVFJtTWpRNU5pMWxPVFpqTFRRd05EQXRPREEwTkMxbE1qVm1OVGMxWm1VMFl6SWlmUS5wX1V2b1JKSWEtX1JJMWZ2RWdSbjI5OExuYmVKVjBSclpZNWxOc1phMWFYc2FQTjBLYVVDUEJWVDBGVXFUemg0bFdwTWU1Y3lEaVF5NFNHaFVlaVp1TktRd0tTNzRfS1ExSWc1QkZjbklIUUR1Sk5SWjFWNTZXSlJqcmh3eFR3Nmd3eHVmTmo4ckRLTm16VWliU0lIUnZvYkoxU2RMQ2dXelpGWFBfWFRJWkUiLCJBUEktS0VZIjoiWVRNQmpQeW4iLCJpYXQiOjE3MjE5ODczMTAsImV4cCI6MTcyMjA4Mzg5M30.XicgZmiSjrBhVDvDrC2WNioYpOha_YEruvZ6jyYNTkxm5Pz3n7VxNBEpw2ekQAi32dLeSHwa5KzSx47f6p1XPA&feed_token=eyJhbGciOiJIUzUxMiJ9.eyJ1c2VybmFtZSI6IlZJQlUyNjAxIiwiaWF0IjoxNzIxOTg3MzEwLCJleHAiOjE3MjIwNzM3MTB9.AYsChexYLT6s-iOqE3MCl4vJnfQbo2fZhhRYOvcf0cZDLr_HBtlYk4KKLZyLXffl-dkaYDtcZPYzElq79M3jPg&refresh_token=eyJhbGciOiJIUzUxMiJ9.eyJ0b2tlbiI6IlJFRlJFU0gtVE9LRU4iLCJSRUZSRVNILVRPS0VOIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmY21WbWNtVnphRjkwYjJ0bGJpSXNJbWR0WDJsa0lqb3dMQ0prWlhacFkyVmZhV1FpT2lJNE5UUmhZalkzWmkwNFpqWmhMVE5rTVdZdE9HVmpNaTFtWkdZNVpqZzNPREUwWkRVaUxDSnJhV1FpT2lKMGNtRmtaVjlyWlhsZmRqRWlMQ0p2Ylc1bGJXRnVZV2RsY21sa0lqb3dMQ0pwYzNNaU9pSnNiMmRwYmw5elpYSjJhV05sSWl3aWMzVmlJam9pVmtsQ1ZUSTJNREVpTENKbGVIQWlPakUzTWpJeE5qQXhNVEFzSW01aVppSTZNVGN5TVRrNE56STFNQ3dpYVdGMElqb3hOekl4T1RnM01qVXdMQ0pxZEdraU9pSXhaV00zTjJVM1lTMWtZVFEyTFRRMllXTXRPVGhqTWkwNFpUbGpaamM0TkdSaE5qUWlmUS5ZYWIxY3BFMVZLZFhCYnMwajM5dko0ZjRiYXdnMmJ1b3BacFBCdENfTFNVU2dMY1FWd2NNbklkejlteWd6VGM0RmZQRlRJYnZwTl9lamlzbnlrZGxMSVYwV1ktWldLTlBUV3Q4c0FUSEZRbG9ydUltbHJEa1Y2aGxkWHNDWU4xT3VaOGZrUWtST3BGWFQ3WGFxOTIwX2c4Ni0zeTJXNUJWWDQ4SEhvNi10SUEiLCJpYXQiOjE3MjE5ODczMTB9.PUn7f2Wk6GZqPhsq2BUcW3J4CqD_aOQ0Sa0K2hUbTsdBAkcZ8x0kZo5RrHxtkZVgXD4_A3k8yABfSLxFpm9xGA
 async function fetchHistoricalData(
   exchange,
   symboltoken,
@@ -114,121 +115,6 @@ async function fetchHistoricalData(
   return results
 }
 
-// async function fetchData(symbolToken, startDate, endDate, timeframe) {
-//   try {
-//     const now = new Date()
-//     const marketOpen = new Date()
-//     marketOpen.setHours(9, 15, 0, 0)
-//     const marketClose = new Date()
-//     marketClose.setHours(15, 30, 0, 0)
-
-//     // if (now < marketOpen || now > marketClose) {
-//     //   throw new Error(
-//     //     'Market is closed. Please fetch data during market hours (9:15 to 15:30).',
-//     //   )
-//     // }
-
-//     // const dateDifference = moment(endDate).diff(moment(startDate), 'days') || 1 // 1
-//     const dateDifference = 10
-//     // console.log({ dateDifference })
-//     // console.info('-------------------------------')
-//     // console.info('timeframe => ', timeframe)
-//     let deductIntervalTogetExtraPreviousCandles
-//     switch (timeframe) {
-//       case '1':
-//         deductIntervalTogetExtraPreviousCandles = 1 * dateDifference
-//         break
-//       case '5':
-//         deductIntervalTogetExtraPreviousCandles = 2 * dateDifference
-//         break
-//       case '10':
-//         deductIntervalTogetExtraPreviousCandles = 4 * dateDifference
-//         break
-//       case '15':
-//         deductIntervalTogetExtraPreviousCandles = 6 * dateDifference
-//         break
-//       case '30':
-//         deductIntervalTogetExtraPreviousCandles = 13 * dateDifference
-//         break
-//       case '60':
-//         deductIntervalTogetExtraPreviousCandles = 20 * dateDifference
-//         break
-//       case '375':
-//         deductIntervalTogetExtraPreviousCandles = 200 * dateDifference // Daily candles require special handling
-//         break
-//       default:
-//         throw new Error(
-//           "Invalid timeframe. Use '1m', '5m', '10m', '15m', '60m', or '1d'.",
-//         )
-//     }
-
-//     // Calculate how many candles to fetch for aggregation
-//     const aggregatedCandles = []
-//     // const candlesToFetch = intervalMinutes === 1 ? 150 : 150 * intervalMinutes
-//     // console.info('-------------------------------')
-//     // console.info('candlesToFetch => ', candlesToFetch)
-//     if (endDate < startDate) {
-//       console.error('End date must be after start date.')
-//       return []
-//     }
-
-//     const dateArray = []
-//     let currentDate = new Date(
-//       moment(startDate).subtract(
-//         deductIntervalTogetExtraPreviousCandles,
-//         'day',
-//       ),
-//     )
-//     endDate = new Date(endDate)
-//     while (currentDate <= endDate) {
-//       dateArray.push(new Date(currentDate)) // Add the current date to the array
-//       currentDate.setDate(currentDate.getDate() + 1) // Increment the current date by one day
-//     }
-
-//     for (const date of dateArray) {
-//       // console.info('date => ', date)
-//       // const rawCandles = await HistoricalData.findAll({
-//       //   where: {
-//       //     intervalMinutes: 1,
-//       //     symboltoken: symbolToken,
-//       //     timestamp: {
-//       //       [Op.and]: {
-//       //         [Op.gte]: moment(date).startOf('day').format(),
-//       //         [Op.lte]: moment(date).endOf('day').format(),
-//       //       },
-//       //     },
-//       //   },
-//       //   order: [['timestamp', 'ASC']],
-//       // })
-//       // for (let i = 0; i < rawCandles.length; i++) {
-//       //   if (
-//       //     (timeframe !== '375' && i % timeframe == 0) ||
-//       //     i == rawCandles?.length - 1
-//       //   ) {
-//       //     // console.info('-------------------------------')
-//       //     // console.info('timeframe,i => ', timeframe, i)
-//       //     // if timeframe != 1 and i=0 then ignore the first candle
-//       //     if (timeframe != 1 && i != 0) {
-//       //       if (timeframe != 1 && i != 0 && i != rawCandles?.length - 1) {
-//       //         moment(rawCandles[i]?.timestamp).format(),
-//       //           '--->',
-//       //           rawCandles[i]?.close,
-//       //           // )
-//       //           aggregatedCandles.push(rawCandles[i - 1])
-//       //       } else {
-//       //         aggregatedCandles.push(rawCandles[i])
-//       //       }
-//       //     }
-//       //   }
-//       // }
-//     }
-
-//     return aggregatedCandles
-//   } catch (err) {
-//     console.error('Unable to connect to the database:', err)
-//   }
-// }
-
 async function calculateIndicators(
   data,
   rsiPeriod,
@@ -238,8 +124,11 @@ async function calculateIndicators(
   startDate,
   endDate,
   emaLength,
+  dayWiseData,
 ) {
   const closePrices = data?.map((d) => d?.close)
+  const dayWiseClosePrices = dayWiseData?.map((d) => d?.close)
+
   // console.info('-------------------------------')
   // console.info(
   //   'closePrices?.length,rsiLength => ',
@@ -257,11 +146,18 @@ async function calculateIndicators(
     )
   })
 
+  // let rsi14 = await new Promise((resolve, reject) => {
+  //   tulind.indicators.rsi.indicator([closePrices], [14], (err, results) => {
+  //     if (err) return reject(err)
+  //     resolve(results)
+  //   })
+  // })
+
   let { macd, macdSignal, macdHistogram } = await new Promise(
     (resolve, reject) => {
       tulind.indicators.macd.indicator(
         [closePrices],
-        [12, 26, 9], // MACD periods: short, long, signal
+        [12, 24, 9], // MACD periods: short, long, signal
         (err, results) => {
           if (err) return reject(err)
 
@@ -274,6 +170,22 @@ async function calculateIndicators(
       )
     },
   )
+  let { dayWiseMacd, dayWiseMacdSignal, dayWiseMacdHistogram } =
+    await new Promise((resolve, reject) => {
+      tulind.indicators.macd.indicator(
+        [dayWiseClosePrices],
+        [12, 24, 9], // MACD periods: short, long, signal
+        (err, results) => {
+          if (err) return reject(err)
+
+          resolve({
+            dayWiseMacd: results[0],
+            dayWiseMacdSignal: results[1],
+            dayWiseMacdHistogram: results[2],
+          })
+        },
+      )
+    })
 
   let { ema } = await new Promise((resolve, reject) => {
     tulind.indicators.ema.indicator(
@@ -290,31 +202,41 @@ async function calculateIndicators(
   })
 
   let { ema9 } = await new Promise((resolve, reject) => {
-    tulind.indicators.ema.indicator([closePrices], [9], (err, results) => {
-      if (err) return reject(err)
+    tulind.indicators.ema.indicator(
+      [closePrices],
+      [emaLengthPeriod1],
+      (err, results) => {
+        if (err) return reject(err)
 
-      resolve({
-        ema9: results,
-      })
-    })
+        resolve({
+          ema9: results,
+        })
+      },
+    )
   })
 
   let { ema21 } = await new Promise((resolve, reject) => {
-    tulind.indicators.ema.indicator([closePrices], [21], (err, results) => {
-      if (err) return reject(err)
+    tulind.indicators.ema.indicator(
+      [closePrices],
+      [emaLengthPeriod2],
+      (err, results) => {
+        if (err) return reject(err)
 
-      resolve({
-        ema21: results,
-      })
-    })
+        resolve({
+          ema21: results,
+        })
+      },
+    )
   })
 
   // console.info('-------------------------------')
   // console.info('data?.length => ', data?.length)
   // console.info('-------------------------------')
   // console.log('rsi[0]?.length => ', rsi[0]?.length)
+  // console.log(dayWiseMacd?.length)
   const rsiPreviousLength = rsi[0]?.length
   const macdPreviousLength = macd?.length
+  const dayWiseMacdPreviousLength = dayWiseMacd?.length
   const emaPreviousLength = ema[0]?.length
   const ema9PreviousLength = ema9[0]?.length
   const ema21PreviousLength = ema21[0]?.length
@@ -323,13 +245,39 @@ async function calculateIndicators(
   // console.info(' => ', data)
   // console.info('---x--x--x--x--x--x--x--x--x--x--x--x--x--x--')
   // console.info('rsi?.length => ', rsi[0]?.length)
+  // console.info('data?.length => ', data?.length)
+  // console.info('rsiPreviousLength', rsiPreviousLength)
+
   rsi = rsi[0].slice(rsiPreviousLength - data?.length)
-  macd = macd.slice(macdPreviousLength - data?.length)
+  // rsi14 = rsi14[0].slice(rsiPreviousLength - data?.length)
   ema = ema[0].slice(emaPreviousLength - data?.length)
   ema9 = ema9[0].slice(ema9PreviousLength - data?.length)
   ema21 = ema21[0].slice(ema21PreviousLength - data?.length)
+  macd = macd.slice(macdPreviousLength - data?.length)
   macdSignal = macdSignal.slice(macdPreviousLength - data?.length)
   macdHistogram = macdHistogram.slice(macdPreviousLength - data?.length)
+
+  // Function call
+  const dateDifference = moment(endDate).diff(moment(startDate), 'days')
+  // const lastDateDifferenceDayWiseMacd = dayWiseMacd.slice(dateDifference)
+  const dayWiseMacdWithDate = []
+
+  dayWiseMacd?.reverse()
+  dayWiseMacdSignal?.reverse()
+  dayWiseMacdHistogram?.reverse()
+
+  dayWiseMacd?.map((key, index) => {
+    dayWiseMacdWithDate.push({
+      date: moment(
+        dayWiseData[dayWiseData?.length - (index + 1)]?.timestamp,
+      ).format('YYYY-MM-DD'), // vadhare data?. length - index
+      close: dayWiseData[dayWiseData?.length - (index + 1)]?.close,
+      dayWiseMacd: dayWiseMacd[index],
+      dayWiseMacdSignal: dayWiseMacdSignal[index],
+      dayWiseMacdHistogram: dayWiseMacdHistogram[index],
+    })
+  })
+
   // console.info('data?.length,rsi?.length => ', data?.length, rsi?.length)
   let candleData = []
   data?.map((key, index) => {
@@ -347,22 +295,42 @@ async function calculateIndicators(
     //   // macdHistogram[index],
     // )
     // console.info('-------------------------------')
-    // console.info('ema[index] => ', ema[index])
+    // console.info('ema[index] =>', ema[index])
+
     candleData.push({
       ...data[index],
       rsi: rsi[index],
+      macd_12_24_9: macd[index],
+      macdSignal_12_24_9: macdSignal[index],
+      macdHistogram_12_24_9: macdHistogram[index],
+      ema: ema[index],
       macd: macd[index],
       macdSignal: macdSignal[index],
       macdHistogram: macdHistogram[index],
-      ema: ema[index],
       ema9: ema9[index],
       ema21: ema21[index],
     })
   })
+  for await (let iterator of candleData) {
+    const { dayWiseMacd, dayWiseMacdSignal, dayWiseMacdHistogram } =
+      await getObjectByDate(
+        moment(iterator?.timestamp).format('YYYY-MM-DD'),
+        dayWiseMacdWithDate,
+      )
+
+    iterator['dayWiseMacd'] = dayWiseMacd
+    iterator['dayWiseMacdSignal'] = dayWiseMacdSignal
+    iterator['dayWiseMacdHistogram'] = dayWiseMacdHistogram
+  }
 
   return {
     tradeDatas: candleData,
   }
+}
+
+function getObjectByDate(dateString, array) {
+  const result = array.find((item) => item.date === dateString)
+  return result || null
 }
 
 async function runStrategy(
@@ -387,6 +355,15 @@ async function runStrategy(
     endDate,
     interval,
   )
+
+  const dayWiseData = await fetchHistoricalData(
+    'NSE',
+    symbolToken,
+    moment(startDate).subtract(60, 'days'),
+    endDate,
+    'ONE_DAY',
+  )
+
   if (!data?.length) {
     return new Error(data)
   }
@@ -399,6 +376,7 @@ async function runStrategy(
     startDate,
     endDate,
     emaLength,
+    dayWiseData,
   )
   let trades = []
   let position = []
@@ -413,6 +391,21 @@ async function runStrategy(
     ONE_DAY: 375,
   }
   // console.log(tradeDatas?.length)
+  // jsonToCsv(tradeDatas)
+  // function jsonToCsv(jsonArray, filePath = './data-2024.csv') {
+  //   try {
+  //     const json2csvParser = new Parser()
+  //     const csv = json2csvParser.parse(jsonArray)
+
+  //     fs.writeFile(filePath, csv, function (err) {
+  //       if (err) throw err
+  //       console.log('CSV file successfully saved to ' + filePath)
+  //     })
+  //   } catch (err) {
+  //     console.error('Error while converting JSON to CSV:', err)
+  //   }
+  // }
+
   tradeDatas.map((tradeData, index) => {
     // Looking for Buy Signal
     // buy karia tyare previous RSI current RSI karta ochi hovi joia
@@ -429,16 +422,43 @@ async function runStrategy(
       // tradeData?.ema9,
       // tradeData?.ema21,
     )
+    // if (-stoploss > tradeData?.close - position[0]?.close) {
+    //   console.log(
+    //     tradeData?.close,
+    //     position[0]?.close,
+    //     tradeData?.close - position[0]?.close,
+    //   )
+    // }
+    console.log(
+      position.length,
+      tradeData?.rsi,
+      rsiBuy,
+      tradeDatas[index - 1]?.rsi,
+      tradeData?.rsi,
+      tradeDatas[index - 1]?.rsi,
+      rsiBuy,
+      tradeData?.ema,
+      tradeData?.close,
+      tradeData?.macd,
+      tradeData?.macdSignal, // MACD is above the signal line
+      tradeData?.ema9,
+      tradeData?.ema21,
+    )
+    console.log()
+    console.log()
+
     if (
       !position.length &&
       tradeData?.rsi > rsiBuy &&
       tradeDatas[index - 1]?.rsi < tradeData?.rsi &&
       tradeDatas[index - 1]?.rsi < rsiBuy &&
-      tradeData?.ema < tradeData?.close
-      // tradeData?.macd > tradeData?.macdSignal // MACD is above the signal line
-      // tradeData?.ema9 > tradeData?.ema21 // Short-term EMA is above long-term EMA
-      // tradeData?.volume > tradeDatas[index - 1]?.volume // Volume is increasing
+      tradeData?.ema < tradeData?.close &&
+      tradeData?.macd > tradeData?.macdSignal && // MACD is above the signal line
+      tradeData?.ema9 > tradeData?.ema21 // Short-term EMA is above long-term EMA
+      // tradeData?.dayWiseMacd > tradeData?.dayWiseMacdSignal // MACD is above the signal line
     ) {
+      console.info('-------------------------------')
+      console.info('innnnn => ')
       const lastFiveMinuteStart = moment(tradeData?.timestamp).set({
         hour: 15,
         minute: 29 - intervalToNumeric[interval],
@@ -513,11 +533,26 @@ async function runStrategy(
       //   position?.length,
       // )
 
-      console.info('holiding => ', position?.length, tradeData?.timestamp)
+      // console.info('holiding => ', position?.length, tradeData?.timestamp)
       // console.log()
       // console.info('holiding => ', start, end)
+      // console.info('-------------------------------')
+      // console.info('tradeData?.rsi => ', tradeData?.rsi)
+      // console.info('tradeData?.rsi => ', tradeData?.rsi)
+      // console.info('tradeDatas[index - 1]?.rsi ', tradeDatas[index - 1]?.rsi)
+      // console.info(
+      //   'tradeDatas[index - 2]?.rsi > tradeData?.rsi ',
+      //   tradeDatas[index - 2]?.rsi > tradeData?.rsi,
+      // )
+      // console.info('-------------------------------')
+      // console.info(
+      //   'rsi,tradeData?.rsi,rsiBuy => ',
+      //   position[0]?.rsi,
+      //   tradeData?.rsi,
+      //   tradeData?.timestamp,
+      // )
       if (moment(tradeData?.timestamp).isBetween(start, end)) {
-        console.log('The current time is between 15:25 and 15:30.')
+        // console.log('The current time is between 15:25 and 15:30.')
         // console.log('Close----->', tradeData?.close)
         // console.log('tradeData?.rsi----->', tradeData?.rsi)
         // console.log(
@@ -540,16 +575,21 @@ async function runStrategy(
         position = []
       } else if (
         // Check if there's an open position and RSI condition is met for selling
+        // -stoploss < tradeData?.close - position[0]?.close ||
+
         position.length &&
         // RSI was above 75 and now is dropping below 75
         // (tradeDatas[index - 1]?.rsi > rsiSell && tradeData?.rsi < rsiSell) ||
         // RSI is between 65 and 75 and it starts to decrease
+        // position[0]?.rsi > tradeData?.rsi &&
+        // tradeData?.rsi <= rsiBuy) ||
         tradeData?.rsi >= rsiBuy &&
         tradeData?.rsi <= rsiSell &&
         tradeDatas[index - 1]?.rsi > tradeData?.rsi &&
         tradeDatas[index - 2]?.rsi > tradeData?.rsi
         // tradeData?.rsi < rsiBuy)
       ) {
+        // console.log('SOLD')
         // } else if (
         //   (position.length && tradeData?.rsi <= rsiSell) ||
         //   //  && tradeDatas[index - 1]?.rsi < tradeData?.rsi)   ||
@@ -581,6 +621,7 @@ async function runStrategy(
     }
     // console.log('4444444444444444')
   })
+  console.log(trades?.length, 'tradestradestradestrades')
 
   // return tradeDatas
   return calculateTradingStats(trades, stoploss)
@@ -638,8 +679,10 @@ function calculateTradingStats(trades, stoploss) {
   let maxProfit = 0
   let maxLoss = 0
   let totalProfit = 0
+  let totalTimetake = 0
   let daysSet = new Set()
 
+  // console.log(trades?.length)
   trades.forEach((trade) => {
     const buyTime = moment(trade?.buyTrade?.timestamp)
     const sellTime = moment(trade?.sellTrade?.timestamp)
@@ -651,7 +694,11 @@ function calculateTradingStats(trades, stoploss) {
     const points =
       sellPrice - buyPrice > -stoploss ? sellPrice - buyPrice : -stoploss
     // const points = sellPrice - buyPrice
-
+    // console.log(
+    //   '',
+    //   moment(trade?.buyTrade?.timestamp).utcOffset('+05:30').format(),
+    //   points,
+    // )
     transactionHistory.push({
       buyTime: moment(trade?.buyTrade?.timestamp).utcOffset('+05:30').format(),
       sellTime: moment(trade?.sellTrade?.timestamp)
@@ -676,28 +723,30 @@ function calculateTradingStats(trades, stoploss) {
       maxLoss = Math.min(maxLoss, points)
     }
 
+    totalTimetake += timeTaken
     totalProfit += points
+    // console.info('totalProfit => ', points, totalProfit)
   })
 
   totalTradingDays = daysSet.size
   winDays = winTrades > 0 ? 1 : 0 // assuming each trade day is either win or loss
   lossDays = lossTrades > 0 ? 1 : 0
 
-  const averageProfitPerDay = totalProfit / totalTradingDays
+  const averageProfitPerDay = totalProfit / totalTrades
   transactionHistory.sort((a, b) => parseFloat(a.points) - parseFloat(b.points))
-  const profitAmount =
-    winTrades * averageProfitPerDay.toFixed(2) * 15 - totalTrades * 70
+  const profitAmount = winTrades * averageProfitPerDay.toFixed(2) * 15
   return {
     profit: `${profitAmount.toLocaleString('en-IN')} Rs/-`,
     totalTrades: totalTrades,
     winTrades: winTrades,
     lossTrades: lossTrades,
-    winRatio: (winTrades * 100) / totalTrades,
-    lossRatio: (lossTrades * 100) / totalTrades,
+    winRatio: `${((winTrades * 100) / totalTrades).toFixed(2)} %`,
+    lossRatio: `${((lossTrades * 100) / totalTrades).toFixed(2)} %`,
     totalTradingDays: totalTradingDays,
-    maxProfit: maxProfit.toFixed(2),
-    maxLoss: maxLoss.toFixed(2),
-    averageProfitPerDay: averageProfitPerDay.toFixed(2),
+    averageTradeTime: `${(totalTimetake / totalTrades).toFixed(2)} Minutes`,
+    maxProfit: `${maxProfit.toFixed(2)} Points`,
+    maxLoss: `${maxLoss.toFixed(2)} Points`,
+    averageProfitPerDay: `${averageProfitPerDay.toFixed(2)} Points`,
     transactionHistory: transactionHistory,
   }
 }
