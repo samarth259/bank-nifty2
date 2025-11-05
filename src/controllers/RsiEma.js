@@ -7,11 +7,11 @@ import HistoricalData from '../models/HistoricalData'
 import { SmartAPI, WebSocket, WebSocketV2 } from 'smartapi-javascript'
 // https://smartapi.angelbroking.com/publisher-login?api_key=HmfhgMkd
 let smart_api = new SmartAPI({
-  api_key: 'HmfhgMkd',
+  api_key: 'yqDz1tEX',
   access_token:
-    'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VybmFtZSI6IlZJQlUyNjAxIiwicm9sZXMiOjAsInVzZXJ0eXBlIjoiVVNFUiIsInRva2VuIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmWVdOalpYTnpYM1J2YTJWdUlpd2laMjFmYVdRaU9qRXdNaXdpYzI5MWNtTmxJam9pTXlJc0ltUmxkbWxqWlY5cFpDSTZJalF5TVRBelptUmhMVFV3WXpNdE16bGtZeTA1TTJabUxUUXhNR1V4TnpjeE1tVmtNeUlzSW10cFpDSTZJblJ5WVdSbFgydGxlVjkyTVNJc0ltOXRibVZ0WVc1aFoyVnlhV1FpT2pFd01pd2ljSEp2WkhWamRITWlPbnNpWkdWdFlYUWlPbnNpYzNSaGRIVnpJam9pWVdOMGFYWmxJbjE5TENKcGMzTWlPaUowY21Ga1pWOXNiMmRwYmw5elpYSjJhV05sSWl3aWMzVmlJam9pVmtsQ1ZUSTJNREVpTENKbGVIQWlPakUzTWpJNU5URTFOREFzSW01aVppSTZNVGN5TWpnMk1qWXpOQ3dpYVdGMElqb3hOekl5T0RZeU5qTTBMQ0pxZEdraU9pSTFNemN4TldZeU5DMWhORGcxTFRReE5EZ3RZV1ExTmkxaE56QTJORGhrTWpnMU5tWWlmUS5TZ3dMQW1hcG52YU1kak9Pa1RKd3VCNnd0UjdkV042bUhYN0MwTEtSb3FGQVBLUjl5VzFubi1wdTlibXFsNUpKNW9feS0wd1c1SUFsSTBWcWVrVGVyMWtWX0FyQjZTaldlN3JOM0tCRkRRZFRqZzNQQVp1cEU4QzJHN3hUU1FCUF8wTmN2R2YtZjJaMlY1Mmo4TTduS2dwM2paZ09zQ1JzWTZvTjIwc2lRZDAiLCJBUEktS0VZIjoiSG1maGdNa2QiLCJpYXQiOjE3MjI4NjI2OTQsImV4cCI6MTcyMjk1MTU0MH0.rbxpalVoqGxmJBYp5CIinlvrnVXdbCDQOVAEXz-I8pyM7JXj6Re68oaSCSloj-rn6fhAhExEObBUYhxrohMJIQ',
+    'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VybmFtZSI6IlZJQlUyNjAxIiwicm9sZXMiOjAsInVzZXJ0eXBlIjoiVVNFUiIsInRva2VuIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmWVdOalpYTnpYM1J2YTJWdUlpd2laMjFmYVdRaU9qRXdNaXdpYzI5MWNtTmxJam9pTXlJc0ltUmxkbWxqWlY5cFpDSTZJakptWldFMU5HTTVMVGM0WVRFdE16WmpZUzFpTmpBMExUQm1PV0kxWmpOalpqWTJPU0lzSW10cFpDSTZJblJ5WVdSbFgydGxlVjkyTWlJc0ltOXRibVZ0WVc1aFoyVnlhV1FpT2pFd01pd2ljSEp2WkhWamRITWlPbnNpWkdWdFlYUWlPbnNpYzNSaGRIVnpJam9pWVdOMGFYWmxJbjBzSW0xbUlqcDdJbk4wWVhSMWN5STZJbUZqZEdsMlpTSjlmU3dpYVhOeklqb2lkSEpoWkdWZmJHOW5hVzVmYzJWeWRtbGpaU0lzSW5OMVlpSTZJbFpKUWxVeU5qQXhJaXdpWlhod0lqb3hOell5TXpReE9EWXlMQ0p1WW1ZaU9qRTNOakl5TlRVeU9ESXNJbWxoZENJNk1UYzJNakkxTlRJNE1pd2lhblJwSWpvaVlqWmtZbU5sTXpBdE56TXhZUzAwWlRKaUxXRXhOelF0T0RJd01HSmhZamRrT1dFMUlpd2lWRzlyWlc0aU9pSWlmUS5OYUhkSElHWkFPc295R0VvREJBcXRCWHZfNl9QbmhwaWo5SGJPSVJ0cTEtYXRjZ20xVS10RWIxbk1ZbmtqUXppRmlvbm4xa0xfMWtKT3dIem1TV3F6Y2RTUHFpRW5rcEwzdFRZS2Uyb1cwcnA1aGRhMnVEaHZZcENhN3ktRGtqeGxKVnlaRm1GM2wtM2JsTUwzeEs2b0NzUFUxTmxKWGhlX1pXN052WTRIMmciLCJBUEktS0VZIjoieXFEejF0RVgiLCJYLU9MRC1BUEktS0VZIjp0cnVlLCJpYXQiOjE3NjIyNTU0NjIsImV4cCI6MTc2MjI4MTAwMH0.Me7tLd9C62w6hoMIKRg_cf6imxSPdzf4Rtw_Yx86GnbR1uHxPpHMsYcg3hJAXM5opeXKIlQQfx9VXbwCrvNg2A',
   refresh_token:
-    'eyJhbGciOiJIUzUxMiJ9.eyJ0b2tlbiI6IlJFRlJFU0gtVE9LRU4iLCJSRUZSRVNILVRPS0VOIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmY21WbWNtVnphRjkwYjJ0bGJpSXNJbWR0WDJsa0lqb3dMQ0prWlhacFkyVmZhV1FpT2lJNE5UUmhZalkzWmkwNFpqWmhMVE5rTVdZdE9HVmpNaTFtWkdZNVpqZzNPREUwWkRVaUxDSnJhV1FpT2lKMGNtRmtaVjlyWlhsZmRqRWlMQ0p2Ylc1bGJXRnVZV2RsY21sa0lqb3dMQ0pwYzNNaU9pSnNiMmRwYmw5elpYSjJhV05sSWl3aWMzVmlJam9pVmtsQ1ZUSTJNREVpTENKbGVIQWlPakUzTWpJeE5qSXhPVE1zSW01aVppSTZNVGN5TVRrNE9UTXpNeXdpYVdGMElqb3hOekl4T1RnNU16TXpMQ0pxZEdraU9pSXlNVGhqT1RNNU5TMDJZVGRpTFRRNU56SXRPVGt3TUMxbU1UYzFZMlZrWVRJM05UVWlmUS5nUHZOb2dSYU9EUE1YaEl5dnFjT05XdXhFazZHUFhxMDBiYjl4VzRVelJfYlFMV2hwMXl4SEFwY0dHNGtYNkhBeWZReUpORWdkLXBJaHlsOXJNWmg3ZGhhWDdmSGlWZEgtWTlBTHdaMXB0cGpLdWRUM3FERGRpcGdTRzFJNURQVzRlOEROU3B6N1ZHYW9RUUZZU0E1OWNRYlNpaUxsS2xaVUJRYXBFWjE0czQiLCJpYXQiOjE3MjE5ODkzOTN9.fHX7rxakkoRyklDP3WprWiW2mRPTSvJ6LuBjiznLCyNwklF0riR9gN0Z_A92Mv4PoOVW39btdmTdXhdrvIn6sg',
+    'eyJhbGciOiJIUzUxMiJ9.eyJ0b2tlbiI6IlJFRlJFU0gtVE9LRU4iLCJSRUZSRVNILVRPS0VOIjoiZXlKaGJHY2lPaUpTVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDNSNWNHVWlPaUpqYkdsbGJuUWlMQ0owYjJ0bGJsOTBlWEJsSWpvaWRISmhaR1ZmY21WbWNtVnphRjkwYjJ0bGJpSXNJbWR0WDJsa0lqb3dMQ0p6YjNWeVkyVWlPaUl6SWl3aVpHVjJhV05sWDJsa0lqb2lNbVpsWVRVMFl6a3ROemhoTVMwek5tTmhMV0kyTURRdE1HWTVZalZtTTJObU5qWTVJaXdpYTJsa0lqb2lkSEpoWkdWZmEyVjVYM1l5SWl3aWIyMXVaVzFoYm1GblpYSnBaQ0k2TUN3aWFYTnpJam9pYkc5bmFXNWZjMlZ5ZG1salpTSXNJbk4xWWlJNklsWkpRbFV5TmpBeElpd2laWGh3SWpveE56WXlNelF4T0RZeUxDSnVZbVlpT2pFM05qSXlOVFV5T0RJc0ltbGhkQ0k2TVRjMk1qSTFOVEk0TWl3aWFuUnBJam9pWmpVeU5ERTJaamt0WVRrek15MDBNbUl6TFRrMk1tVXRPR1UyTkdKa1l6QXlZMlEySWl3aVZHOXJaVzRpT2lJaWZRLmRuTFhJX2Fjb014S0FzOVE0TjJhajgwWGgtYnNWdUF6ZmI1U3BYMmYtVmpHT0NGWGtmdk1CQVJRWVN5TFRvQmRRZEhoTUpiLTdGMmt1N1RjMzB1SFJOSHhJTzZiVjBuZGRMOXFyakMzbGF5VjMxMVNrWGltdHJlR3RjSGFhcnVjcV9rTmhDdDhsTjk1Qlh1cjhVYlQzQU1PMlV0cC1EVW1ReFVnUXpzSVh3RSIsImlhdCI6MTc2MjI1NTQ2Mn0.fYwjvQU2QFSyhHHsFJqQMjSZGXzSC1pVNtLQfm4-gS7I7cXb357MlnmKf8O9AJLY8qMs_63ObEGc0sqOxzuKxw',
 })
 
 async function fetchHistoricalData(
@@ -19,7 +19,7 @@ async function fetchHistoricalData(
   symboltoken,
   startDate,
   endDate,
-  interval,
+  interval
 ) {
   // Define the number of days required based on the interval
   const intervalToDaysToDeduct = {
@@ -67,7 +67,7 @@ async function fetchHistoricalData(
   const results = []
   let currentStartDate = new Date(start)
   currentStartDate.setDate(
-    currentStartDate.getDate() - intervalToDaysToDeduct[interval],
+    currentStartDate.getDate() - intervalToDaysToDeduct[interval]
   )
 
   const endDateTime = new Date(end)
@@ -124,7 +124,7 @@ async function calculateIndicators(
   startDate,
   endDate,
   emaLength,
-  dayWiseData,
+  dayWiseData
 ) {
   const closePrices = data?.map((d) => d?.close)
   const dayWiseClosePrices = dayWiseData?.map((d) => d?.close)
@@ -142,7 +142,7 @@ async function calculateIndicators(
       (err, results) => {
         if (err) return reject(err)
         resolve(results)
-      },
+      }
     )
   })
 
@@ -166,9 +166,9 @@ async function calculateIndicators(
             macdSignal: results[1],
             macdHistogram: results[2],
           })
-        },
+        }
       )
-    },
+    }
   )
   let { dayWiseMacd, dayWiseMacdSignal, dayWiseMacdHistogram } =
     await new Promise((resolve, reject) => {
@@ -183,7 +183,7 @@ async function calculateIndicators(
             dayWiseMacdSignal: results[1],
             dayWiseMacdHistogram: results[2],
           })
-        },
+        }
       )
     })
 
@@ -197,7 +197,7 @@ async function calculateIndicators(
         resolve({
           ema: results,
         })
-      },
+      }
     )
   })
 
@@ -211,7 +211,7 @@ async function calculateIndicators(
         resolve({
           ema9: results,
         })
-      },
+      }
     )
   })
 
@@ -225,7 +225,7 @@ async function calculateIndicators(
         resolve({
           ema21: results,
         })
-      },
+      }
     )
   })
 
@@ -269,7 +269,7 @@ async function calculateIndicators(
   dayWiseMacd?.map((key, index) => {
     dayWiseMacdWithDate.push({
       date: moment(
-        dayWiseData[dayWiseData?.length - (index + 1)]?.timestamp,
+        dayWiseData[dayWiseData?.length - (index + 1)]?.timestamp
       ).format('YYYY-MM-DD'), // vadhare data?. length - index
       close: dayWiseData[dayWiseData?.length - (index + 1)]?.close,
       dayWiseMacd: dayWiseMacd[index],
@@ -315,7 +315,7 @@ async function calculateIndicators(
     const { dayWiseMacd, dayWiseMacdSignal, dayWiseMacdHistogram } =
       await getObjectByDate(
         moment(iterator?.timestamp).format('YYYY-MM-DD'),
-        dayWiseMacdWithDate,
+        dayWiseMacdWithDate
       )
 
     iterator['dayWiseMacd'] = dayWiseMacd
@@ -345,7 +345,7 @@ async function runStrategy(
   sellOnSameDay,
   rsiLength,
   emaLength,
-  stoploss,
+  stoploss
 ) {
   // const data = await fetchData(symbolToken, startDate, endDate, interval)
   const data = await fetchHistoricalData(
@@ -353,7 +353,7 @@ async function runStrategy(
     symbolToken,
     startDate,
     endDate,
-    interval,
+    interval
   )
 
   const dayWiseData = await fetchHistoricalData(
@@ -361,7 +361,7 @@ async function runStrategy(
     symbolToken,
     moment(startDate).subtract(60, 'days'),
     endDate,
-    'ONE_DAY',
+    'ONE_DAY'
   )
 
   if (!data?.length) {
@@ -376,7 +376,7 @@ async function runStrategy(
     startDate,
     endDate,
     emaLength,
-    dayWiseData,
+    dayWiseData
   )
   let trades = []
   let position = []
@@ -418,7 +418,7 @@ async function runStrategy(
       'close:',
       tradeData?.close,
       'position',
-      position?.length,
+      position?.length
       // tradeData?.ema9,
       // tradeData?.ema21,
     )
@@ -442,7 +442,7 @@ async function runStrategy(
       tradeData?.macd,
       tradeData?.macdSignal, // MACD is above the signal line
       tradeData?.ema9,
-      tradeData?.ema21,
+      tradeData?.ema21
     )
     console.log()
     console.log()
@@ -495,11 +495,11 @@ async function runStrategy(
       if (
         !moment(tradeData?.timestamp).isBetween(
           lastFiveMinuteStart,
-          lastFiveMinutEnd,
+          lastFiveMinutEnd
         ) &&
         !moment(tradeData?.timestamp).isBetween(
           firstcandleMinuteStart,
-          firstcandleMinutEnd,
+          firstcandleMinutEnd
         )
         // tradeData?.macdSignal > tradeData?.macdHistogram &&
         // tradeData?.macdSignal > -30 &&
@@ -657,7 +657,7 @@ export const getRsiemaLength = async (req, res) => {
       sellOnSameDay,
       rsiLength,
       emaLength,
-      stoploss,
+      stoploss
     )
     res.json(result)
   } catch (error) {

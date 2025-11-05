@@ -4,6 +4,7 @@ import models from './src/models/index.js'
 import fetchAndStoreData from './src/utils/fetchHistoricalData.js'
 import bodyParser from 'body-parser'
 import getRsiEma from './src/controllers/RsiEma.js'
+import emaStrategy from './src/controllers/ema.js'
 
 const app = express()
 app.use(bodyParser.urlencoded({ extended: false }))
@@ -17,7 +18,7 @@ models.sequelize.sync({}).then(() => {
 })
 
 app.get('/health-check', (req, res, next) => {
-  res.json('Booked 3,244,444 Rs/- Profit')
+  res.json('Booked 32, 44,444 Rs/- Profit')
 })
 
 app.get('/login', (req, res) => {
@@ -107,13 +108,17 @@ app.post('/get-historical-data', async (req, res) => {
       symbol,
       startDate,
       endDate,
-      exchange,
+      exchange
     )
     res.json(response)
   }
 })
 app.post('/rsi-ema', function (req, res) {
   return getRsiEma(req, res)
+})
+
+app.post('/ema-strategy', function (req, res) {
+  return emaStrategy(req, res)
 })
 
 module.exports = app
