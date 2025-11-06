@@ -5,6 +5,7 @@ import fetchAndStoreData from './src/utils/fetchHistoricalData.js'
 import bodyParser from 'body-parser'
 import getRsiEma from './src/controllers/RsiEma.js'
 import emaStrategy from './src/controllers/ema.js'
+import runBacktestStrategy from './src/controllers/backtest.js'
 
 const app = express()
 app.use(bodyParser.urlencoded({ extended: false }))
@@ -119,6 +120,10 @@ app.post('/rsi-ema', function (req, res) {
 
 app.post('/ema-strategy', function (req, res) {
   return emaStrategy(req, res)
+})
+
+app.post('/backtest', function (req, res) {
+  return runBacktestStrategy(req, res)
 })
 
 module.exports = app
