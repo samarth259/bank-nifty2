@@ -208,10 +208,6 @@ async function fetchHistoricalData(params) {
 
   // Calculate days needed for warmup (6 hours per trading day)
   const candlesPerDay = Math.floor((6 * 60) / params.candle_timeframe_number) // ~6 hours trading day
-  console.log('--------------------------------')
-
-  console.log({ extraCandlesNeeded, candlesPerDay })
-
   const extraDays = Math.ceil(extraCandlesNeeded / candlesPerDay) + 5 // Add 2 days for safety
 
   // Adjust start date to include warmup period
@@ -397,24 +393,29 @@ function checkEntryConditions(currentCandle, prevCandle, params, side = 'BUY') {
 
   if (!prevCandle) return false
 
+  // RSI_2 check
+  const rsi2 = currentCandle.rsi2
+  const rsi2Buy = typeof params.rsi2_buy_level === 'number' ? params.rsi2_buy_level : null
+  const rsi2Sell = typeof params.rsi2_sell_level === 'number' ? params.rsi2_sell_level : null
+
   if (side === 'BUY') {
     return (
       currentCandle.rsi > params.rsi_buy_level &&
       prevCandle.rsi < params.rsi_buy_level &&
       currentCandle.close > currentCandle.ema1 &&
       currentCandle.close > currentCandle.ema2 &&
+      (rsi2Buy === null || (rsi2 !== null && rsi2 >= rsi2Buy)) &&
       // (!params.vwap_timeframe || currentCandle.close > currentCandle.vwap) &&
       (!params.macd_enabled || currentCandle.macdSignal < currentCandle.macd)
     )
   } else {
-    console.log(currentCandle)
-
     // sell
     return (
       currentCandle.rsi < params.rsi_sell_level &&
       prevCandle.rsi > params.rsi_sell_level &&
       currentCandle.close < currentCandle.ema1 &&
       currentCandle.close < currentCandle.ema2 &&
+      (rsi2Sell === null || (rsi2 !== null && rsi2 <= rsi2Sell)) &&
       // (!params.vwap_timeframe || currentCandle.close < currentCandle.vwap) &&
       (!params.macd_enabled || currentCandle.macdSignal > currentCandle.macd)
     )
@@ -526,11 +527,13 @@ async function runBacktest(candles, params) {
           side: 'BUY',
           indicators: {
             rsi: currentCandle.rsi,
+            rsi2: currentCandle.rsi2,
             ema1: currentCandle.ema1,
             ema2: currentCandle.ema2,
             vwap: currentCandle.vwap,
             macd: currentCandle.macd,
             macdSignal: currentCandle.macdSignal,
+            macdHistogram: currentCandle.macdHistogram,
           },
         }
       }
@@ -544,11 +547,13 @@ async function runBacktest(candles, params) {
           side: 'SELL',
           indicators: {
             rsi: currentCandle.rsi,
+            rsi2: currentCandle.rsi2,
             ema1: currentCandle.ema1,
             ema2: currentCandle.ema2,
             vwap: currentCandle.vwap,
             macd: currentCandle.macd,
             macdSignal: currentCandle.macdSignal,
+            macdHistogram: currentCandle.macdHistogram,
           },
         }
       }
@@ -632,14 +637,56 @@ export const runBacktestStrategy = async (req, res) => {
       throw new Error('No historical data available')
     }
 
-    // console.log(`\n=== Processing Data ===`)
-    // console.log(`Total candles fetched including warmup: ${allCandles.length}`)
+    // Fetch RSI_2 timeframe candles and calculate RSI_2
+    const rsi2Params = {
+      ...req.body,
+      candle_timeframe: req.body.rsi2_timeframe,
+      rsi_length: req.body.rsi2_length,
+    }
+    const rsi2Candles = await fetchHistoricalData(rsi2Params)
+    let rsi2Values = []
+    let rsi2Timestamps = []
+    if (rsi2Candles.length) {
+      // Calculate RSI_2
+      const rsi2Closes = rsi2Candles.map((c) => c.close)
+      const rsi2Res = await new Promise((resolve, reject) => {
+        tulind.indicators.rsi.indicator([rsi2Closes], [req.body.rsi2_length], (err, results) => {
+          if (err) return reject(err)
+          resolve(results)
+        })
+      })
+      // Slice to match post-start candles
+      const rsi2StartDate = req.body.from_date
+      const rsi2PostCandles = rsi2Candles.filter((d) => moment(d.timestamp).isAfter(moment(rsi2StartDate)))
+      const rsi2PrevLen = rsi2Res[0].length
+      const rsi2PostLen = rsi2PostCandles.length
+      const rsi2SliceIdx = Math.max(0, rsi2PrevLen - rsi2PostLen)
+      rsi2Values = rsi2Res[0].slice(rsi2SliceIdx)
+      rsi2Timestamps = rsi2PostCandles.map((c) => c.timestamp)
+    }
 
     // Calculate indicators using full fetched data; function returns only candles after start date (post-start)
     const processedCandles = await calculateIndicators(allCandles, req.body)
-
-    // processedCandles here are already filtered to the requested start date (RsiEma-style)
     const backtestCandles = processedCandles
+
+    // Map each main candle to the latest available rsi2 candle (bucket mapping)
+    function getRsi2ForCandle(ts) {
+      if (!rsi2Timestamps.length) return null
+      // Find the latest rsi2 candle at or before ts
+      let idx = -1
+      for (let i = rsi2Timestamps.length - 1; i >= 0; i--) {
+        if (moment(rsi2Timestamps[i]).isSameOrBefore(moment(ts))) {
+          idx = i
+          break
+        }
+      }
+      return idx >= 0 ? rsi2Values[idx] : null
+    }
+
+    // Attach rsi2 to each backtest candle
+    backtestCandles.forEach((c) => {
+      c.rsi2 = getRsi2ForCandle(c.timestamp)
+    })
 
     // Count how many warmup candles we fetched before the start date
     const warmupCount = allCandles.filter((c) =>
@@ -661,7 +708,8 @@ export const runBacktestStrategy = async (req, res) => {
           `${candle.timestamp}: Close = ${candle.close}` +
             `, RSI = ${candle.rsi?.toFixed(2) || 'N/A'}` +
             `, EMA-9 = ${candle.ema1?.toFixed(2) || 'N/A'}` +
-            `, EMA-21 = ${candle.ema2?.toFixed(2) || 'N/A'}`
+            `, EMA-21 = ${candle.ema2?.toFixed(2) || 'N/A'}` +
+            `, RSI_2 = ${candle.rsi2?.toFixed(2) || 'N/A'}`
         )
       })
     }
