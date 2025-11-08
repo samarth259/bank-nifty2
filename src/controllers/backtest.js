@@ -395,8 +395,10 @@ function checkEntryConditions(currentCandle, prevCandle, params, side = 'BUY') {
 
   // RSI_2 check
   const rsi2 = currentCandle.rsi2
-  const rsi2Buy = typeof params.rsi2_buy_level === 'number' ? params.rsi2_buy_level : null
-  const rsi2Sell = typeof params.rsi2_sell_level === 'number' ? params.rsi2_sell_level : null
+  const rsi2Buy =
+    typeof params.rsi2_buy_level === 'number' ? params.rsi2_buy_level : null
+  const rsi2Sell =
+    typeof params.rsi2_sell_level === 'number' ? params.rsi2_sell_level : null
 
   if (side === 'BUY') {
     return (
@@ -650,14 +652,20 @@ export const runBacktestStrategy = async (req, res) => {
       // Calculate RSI_2
       const rsi2Closes = rsi2Candles.map((c) => c.close)
       const rsi2Res = await new Promise((resolve, reject) => {
-        tulind.indicators.rsi.indicator([rsi2Closes], [req.body.rsi2_length], (err, results) => {
-          if (err) return reject(err)
-          resolve(results)
-        })
+        tulind.indicators.rsi.indicator(
+          [rsi2Closes],
+          [req.body.rsi2_length],
+          (err, results) => {
+            if (err) return reject(err)
+            resolve(results)
+          }
+        )
       })
       // Slice to match post-start candles
       const rsi2StartDate = req.body.from_date
-      const rsi2PostCandles = rsi2Candles.filter((d) => moment(d.timestamp).isAfter(moment(rsi2StartDate)))
+      const rsi2PostCandles = rsi2Candles.filter((d) =>
+        moment(d.timestamp).isAfter(moment(rsi2StartDate))
+      )
       const rsi2PrevLen = rsi2Res[0].length
       const rsi2PostLen = rsi2PostCandles.length
       const rsi2SliceIdx = Math.max(0, rsi2PrevLen - rsi2PostLen)
