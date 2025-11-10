@@ -125,6 +125,7 @@ function validatePayload(payload) {
 
   // If MACD is enabled, validate MACD parameters
   if (payload.macd_enabled) {
+    // Validate primary MACD parameters
     ;['macd_fast', 'macd_slow', 'macd_signal'].forEach((field) => {
       if (typeof payload[field] !== 'number' || payload[field] <= 0) {
         throw new Error(
@@ -135,6 +136,26 @@ function validatePayload(payload) {
 
     if (payload.macd_fast >= payload.macd_slow) {
       throw new Error('macd_fast period must be less than macd_slow period')
+    }
+
+    // If MACD_2 is enabled, validate its parameters
+    if (payload.macd_2_timeframe) {
+      // Validate MACD_2 timeframe
+
+      // Validate MACD_2 specific parameters
+      ;['macd_2_fast', 'macd_2_slow', 'macd_2_signal'].forEach((field) => {
+        if (typeof payload[field] !== 'number' || payload[field] <= 0) {
+          throw new Error(
+            `${field} must be a positive number when MACD_2 is enabled`
+          )
+        }
+      })
+
+      if (payload.macd_2_fast >= payload.macd_2_slow) {
+        throw new Error(
+          'macd_2_fast period must be less than macd_2_slow period'
+        )
+      }
     }
   }
 
@@ -408,7 +429,13 @@ function checkEntryConditions(currentCandle, prevCandle, params, side = 'BUY') {
       currentCandle.close > currentCandle.ema2 &&
       (rsi2Buy === null || (rsi2 !== null && rsi2 >= rsi2Buy)) &&
       // (!params.vwap_timeframe || currentCandle.close > currentCandle.vwap) &&
-      (!params.macd_enabled || currentCandle.macdSignal < currentCandle.macd)
+      // Primary MACD check
+      (!params.macd_enabled || currentCandle.macdSignal < currentCandle.macd) &&
+      // MACD_2 check (independent of primary MACD)
+      (!params.macd_2_timeframe ||
+        (currentCandle.macd2 !== null &&
+          currentCandle.macd2Signal !== null &&
+          currentCandle.macd2Signal < currentCandle.macd2))
     )
   } else {
     // sell
@@ -419,7 +446,13 @@ function checkEntryConditions(currentCandle, prevCandle, params, side = 'BUY') {
       currentCandle.close < currentCandle.ema2 &&
       (rsi2Sell === null || (rsi2 !== null && rsi2 <= rsi2Sell)) &&
       // (!params.vwap_timeframe || currentCandle.close < currentCandle.vwap) &&
-      (!params.macd_enabled || currentCandle.macdSignal > currentCandle.macd)
+      // Primary MACD check
+      (!params.macd_enabled || currentCandle.macdSignal > currentCandle.macd) &&
+      // MACD_2 check (independent of primary MACD)
+      (!params.macd_2_timeframe ||
+        (currentCandle.macd2 !== null &&
+          currentCandle.macd2Signal !== null &&
+          currentCandle.macd2Signal > currentCandle.macd2))
     )
   }
 }
@@ -533,9 +566,14 @@ async function runBacktest(candles, params) {
             ema1: currentCandle.ema1,
             ema2: currentCandle.ema2,
             vwap: currentCandle.vwap,
+            // Primary MACD
             macd: currentCandle.macd,
             macdSignal: currentCandle.macdSignal,
             macdHistogram: currentCandle.macdHistogram,
+            // Secondary MACD (MACD_2)
+            macd2: currentCandle.macd2,
+            macd2Signal: currentCandle.macd2Signal,
+            macd2Histogram: currentCandle.macd2Histogram,
           },
         }
       }
@@ -553,9 +591,14 @@ async function runBacktest(candles, params) {
             ema1: currentCandle.ema1,
             ema2: currentCandle.ema2,
             vwap: currentCandle.vwap,
+            // Primary MACD
             macd: currentCandle.macd,
             macdSignal: currentCandle.macdSignal,
             macdHistogram: currentCandle.macdHistogram,
+            // Secondary MACD (MACD_2)
+            macd2: currentCandle.macd2,
+            macd2Signal: currentCandle.macd2Signal,
+            macd2Histogram: currentCandle.macd2Histogram,
           },
         }
       }
@@ -673,27 +716,94 @@ export const runBacktestStrategy = async (req, res) => {
       rsi2Timestamps = rsi2PostCandles.map((c) => c.timestamp)
     }
 
+    // Fetch MACD_2 timeframe candles and calculate MACD_2 if enabled
+    let macd2Values = []
+    let macd2Signal = []
+    let macd2Histogram = []
+    let macd2Timestamps = []
+
+    if (req.body.macd_enabled && req.body.macd_2_timeframe) {
+      const macd2Params = {
+        ...req.body,
+        candle_timeframe: req.body.macd_2_timeframe,
+      }
+      const macd2Candles = await fetchHistoricalData(macd2Params)
+
+      if (macd2Candles.length) {
+        // Calculate MACD_2 with its own parameters
+        const macd2Closes = macd2Candles.map((c) => c.close)
+        const macd2Res = await new Promise((resolve, reject) => {
+          tulind.indicators.macd.indicator(
+            [macd2Closes],
+            [
+              req.body.macd_2_fast,
+              req.body.macd_2_slow,
+              req.body.macd_2_signal,
+            ],
+            (err, results) => {
+              if (err) return reject(err)
+              resolve(results)
+            }
+          )
+        })
+
+        // Slice to match post-start candles
+        const macd2StartDate = req.body.from_date
+        const macd2PostCandles = macd2Candles.filter((d) =>
+          moment(d.timestamp).isAfter(moment(macd2StartDate))
+        )
+        const macd2PrevLen = macd2Res[0].length
+        const macd2PostLen = macd2PostCandles.length
+        const macd2SliceIdx = Math.max(0, macd2PrevLen - macd2PostLen)
+
+        macd2Values = macd2Res[0].slice(macd2SliceIdx)
+        macd2Signal = macd2Res[1].slice(macd2SliceIdx)
+        macd2Histogram = macd2Res[2].slice(macd2SliceIdx)
+        macd2Timestamps = macd2PostCandles.map((c) => c.timestamp)
+      }
+    }
+
     // Calculate indicators using full fetched data; function returns only candles after start date (post-start)
     const processedCandles = await calculateIndicators(allCandles, req.body)
     const backtestCandles = processedCandles
 
-    // Map each main candle to the latest available rsi2 candle (bucket mapping)
-    function getRsi2ForCandle(ts) {
-      if (!rsi2Timestamps.length) return null
-      // Find the latest rsi2 candle at or before ts
+    // Map each main candle to the latest available rsi2 and macd2 values (bucket mapping)
+    function getIndicatorForCandle(ts, timestamps, values) {
+      if (!timestamps.length) return null
+      // Find the latest candle at or before ts
       let idx = -1
-      for (let i = rsi2Timestamps.length - 1; i >= 0; i--) {
-        if (moment(rsi2Timestamps[i]).isSameOrBefore(moment(ts))) {
+      for (let i = timestamps.length - 1; i >= 0; i--) {
+        if (moment(timestamps[i]).isSameOrBefore(moment(ts))) {
           idx = i
           break
         }
       }
-      return idx >= 0 ? rsi2Values[idx] : null
+      return idx >= 0 ? values[idx] : null
     }
 
-    // Attach rsi2 to each backtest candle
+    // Attach RSI_2 and MACD_2 to each backtest candle
     backtestCandles.forEach((c) => {
-      c.rsi2 = getRsi2ForCandle(c.timestamp)
+      // Attach RSI_2
+      c.rsi2 = getIndicatorForCandle(c.timestamp, rsi2Timestamps, rsi2Values)
+
+      // Attach MACD_2 if enabled
+      if (req.body.macd_enabled && req.body.macd_2_timeframe) {
+        c.macd2 = getIndicatorForCandle(
+          c.timestamp,
+          macd2Timestamps,
+          macd2Values
+        )
+        c.macd2Signal = getIndicatorForCandle(
+          c.timestamp,
+          macd2Timestamps,
+          macd2Signal
+        )
+        c.macd2Histogram = getIndicatorForCandle(
+          c.timestamp,
+          macd2Timestamps,
+          macd2Histogram
+        )
+      }
     })
 
     // Count how many warmup candles we fetched before the start date
@@ -717,7 +827,12 @@ export const runBacktestStrategy = async (req, res) => {
             `, RSI = ${candle.rsi?.toFixed(2) || 'N/A'}` +
             `, EMA-9 = ${candle.ema1?.toFixed(2) || 'N/A'}` +
             `, EMA-21 = ${candle.ema2?.toFixed(2) || 'N/A'}` +
-            `, RSI_2 = ${candle.rsi2?.toFixed(2) || 'N/A'}`
+            `, RSI_2 = ${candle.rsi2?.toFixed(2) || 'N/A'}` +
+            (req.body.macd_enabled
+              ? `, MACD_2 = ${candle.macd2?.toFixed(2) || 'N/A'}` +
+                `, MACD_2_Signal = ${candle.macd2Signal?.toFixed(2) || 'N/A'}` +
+                `, MACD_2_Hist = ${candle.macd2Histogram?.toFixed(2) || 'N/A'}`
+              : '')
         )
       })
     }
