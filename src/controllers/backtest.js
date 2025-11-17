@@ -679,7 +679,7 @@ export const runBacktestStrategy = async (req, res) => {
     // Fetch historical data (includes warmup period)
     const allCandles = await fetchHistoricalData(req.body)
     if (!allCandles.length) {
-      throw new Error('No historical data available')
+      throw new Error('Token Error or No historical data available')
     }
 
     // Fetch RSI_2 timeframe candles and calculate RSI_2
