@@ -123,9 +123,7 @@ function validatePayload(payload) {
     }
   })
 
-  // If MACD is enabled, validate MACD parameters
   if (payload.macd_enabled) {
-    // Validate primary MACD parameters
     ;['macd_fast', 'macd_slow', 'macd_signal'].forEach((field) => {
       if (typeof payload[field] !== 'number' || payload[field] <= 0) {
         throw new Error(
@@ -138,11 +136,7 @@ function validatePayload(payload) {
       throw new Error('macd_fast period must be less than macd_slow period')
     }
 
-    // If MACD_2 is enabled, validate its parameters
     if (payload.macd_2_timeframe) {
-      // Validate MACD_2 timeframe
-
-      // Validate MACD_2 specific parameters
       ;['macd_2_fast', 'macd_2_slow', 'macd_2_signal'].forEach((field) => {
         if (typeof payload[field] !== 'number' || payload[field] <= 0) {
           throw new Error(
@@ -215,7 +209,12 @@ function getDateChunks(fromDate, toDate, params) {
   return chunks
 }
 
-async function fetchHistoricalData(params) {
+async function fetchHistoricalData(params, location) {
+  console.log()
+  console.log()
+  console.log()
+  console.log('Starting the calculation for the ', location)
+
   // Ensure we get at least 50 candles plus indicator periods for proper warmup
   const minimumWarmupCandles = 50
   const extraCandlesNeeded = Math.max(
@@ -408,7 +407,8 @@ function checkEntryConditions(currentCandle, prevCandle, params, side = 'BUY') {
   const time = moment(currentCandle.timestamp)
   // console.log(currentCandle)
 
-  if (time.format('HH:mm') === '09:15' || time.format('HH:mm') >= '15:00') {
+  // Do not take entries before 9:29 AM or after 15:00
+  if (time.format('HH:mm') < '09:29' || time.format('HH:mm') >= '15:00') {
     return false
   }
 
@@ -429,9 +429,7 @@ function checkEntryConditions(currentCandle, prevCandle, params, side = 'BUY') {
       currentCandle.close > currentCandle.ema2 &&
       (rsi2Buy === null || (rsi2 !== null && rsi2 >= rsi2Buy)) &&
       // (!params.vwap_timeframe || currentCandle.close > currentCandle.vwap) &&
-      // Primary MACD check
       (!params.macd_enabled || currentCandle.macdSignal < currentCandle.macd) &&
-      // MACD_2 check (independent of primary MACD)
       (!params.macd_2_timeframe ||
         (currentCandle.macd2 !== null &&
           currentCandle.macd2Signal !== null &&
@@ -446,9 +444,7 @@ function checkEntryConditions(currentCandle, prevCandle, params, side = 'BUY') {
       currentCandle.close < currentCandle.ema2 &&
       (rsi2Sell === null || (rsi2 !== null && rsi2 <= rsi2Sell)) &&
       // (!params.vwap_timeframe || currentCandle.close < currentCandle.vwap) &&
-      // Primary MACD check
       (!params.macd_enabled || currentCandle.macdSignal > currentCandle.macd) &&
-      // MACD_2 check (independent of primary MACD)
       (!params.macd_2_timeframe ||
         (currentCandle.macd2 !== null &&
           currentCandle.macd2Signal !== null &&
@@ -678,6 +674,9 @@ export const runBacktestStrategy = async (req, res) => {
 
     // Fetch historical data (includes warmup period)
     const allCandles = await fetchHistoricalData(req.body)
+    console.log(JSON.stringify(allCandles))
+    console.log(abc)
+
     if (!allCandles.length) {
       throw new Error('Token Error or No historical data available')
     }
@@ -688,12 +687,14 @@ export const runBacktestStrategy = async (req, res) => {
       candle_timeframe: req.body.rsi2_timeframe,
       rsi_length: req.body.rsi2_length,
     }
+
     const rsi2Candles = await fetchHistoricalData(rsi2Params)
     let rsi2Values = []
     let rsi2Timestamps = []
     if (rsi2Candles.length) {
       // Calculate RSI_2
       const rsi2Closes = rsi2Candles.map((c) => c.close)
+
       const rsi2Res = await new Promise((resolve, reject) => {
         tulind.indicators.rsi.indicator(
           [rsi2Closes],
@@ -705,15 +706,18 @@ export const runBacktestStrategy = async (req, res) => {
         )
       })
       // Slice to match post-start candles
+      // console.log(JSON.stringify(rsi2Res, null, 4))
       const rsi2StartDate = req.body.from_date
       const rsi2PostCandles = rsi2Candles.filter((d) =>
         moment(d.timestamp).isAfter(moment(rsi2StartDate))
       )
+
       const rsi2PrevLen = rsi2Res[0].length
       const rsi2PostLen = rsi2PostCandles.length
       const rsi2SliceIdx = Math.max(0, rsi2PrevLen - rsi2PostLen)
       rsi2Values = rsi2Res[0].slice(rsi2SliceIdx)
       rsi2Timestamps = rsi2PostCandles.map((c) => c.timestamp)
+      // console.log(rsi2Timestamps)
     }
 
     // Fetch MACD_2 timeframe candles and calculate MACD_2 if enabled
@@ -821,23 +825,13 @@ export const runBacktestStrategy = async (req, res) => {
     if (backtestCandles.length > 0) {
       console.log(`\n=== Indicator Verification ===`)
       console.log(`First 5 candles in backtest period:`)
-      backtestCandles.slice(0, 5).forEach((candle) => {
-        console.log(
-          `${candle.timestamp}: Close = ${candle.close}` +
-            `, RSI = ${candle.rsi?.toFixed(2) || 'N/A'}` +
-            `, EMA-9 = ${candle.ema1?.toFixed(2) || 'N/A'}` +
-            `, EMA-21 = ${candle.ema2?.toFixed(2) || 'N/A'}` +
-            `, RSI_2 = ${candle.rsi2?.toFixed(2) || 'N/A'}` +
-            (req.body.macd_enabled
-              ? `, MACD_2 = ${candle.macd2?.toFixed(2) || 'N/A'}` +
-                `, MACD_2_Signal = ${candle.macd2Signal?.toFixed(2) || 'N/A'}` +
-                `, MACD_2_Hist = ${candle.macd2Histogram?.toFixed(2) || 'N/A'}`
-              : '')
-        )
+      backtestCandles.slice(0, 20).forEach((candle) => {
+        console.log(candle)
       })
     }
 
     // Run backtest on the filtered data
+
     const results = await runBacktest(backtestCandles, req.body)
 
     res.json(results)

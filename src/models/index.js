@@ -2,6 +2,7 @@ import Sequelize from 'sequelize'
 import pkg from 'pg'
 import dotenv from 'dotenv'
 import HistoricalData from './HistoricalData.js'
+import NiftyData from './NiftyData.js'
 
 const { Pool } = pkg
 
@@ -17,6 +18,11 @@ const sequelize = new Sequelize(
     port: process.env.DATABASE_PORT,
     underscored: true,
     logging: false,
+    // ensure Sequelize writes/reads timestamps in UTC to avoid timezone shifts
+    timezone: '+00:00',
+    dialectOptions: {
+      useUTC: true,
+    },
     pool: {
       max: 5,
       min: 0,
@@ -26,7 +32,7 @@ const sequelize = new Sequelize(
     define: {
       freezeTableName: true,
     },
-  },
+  }
 )
 
 const pool = new Pool({
@@ -43,6 +49,7 @@ pool.query('SELECT NOW()', (err, res) => {
 
 const models = {
   HistoricalData: HistoricalData.init(sequelize, Sequelize),
+  NiftyData: NiftyData.init(sequelize, Sequelize),
 }
 
 try {

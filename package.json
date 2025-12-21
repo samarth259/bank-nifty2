@@ -5,8 +5,9 @@
   "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon app.js 3000",
-    "dev": "nodemon -e js --exec babel-node app.js  --require dotenv/config"
+    "start": "nodemon app.js 8080",
+    "dev": "nodemon -e js --exec babel-node app.js  --require dotenv/config",
+    "import:dec": "npx babel-node --require dotenv/config scripts/importNiftyDecember.js"
   },
   "repository": {
     "type": "git",

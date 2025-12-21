@@ -14,7 +14,7 @@ async function fetchAndStoreData(
   symbol,
   startDate,
   endDate,
-  exchange,
+  exchange
 ) {
   try {
     const { HistoricalData } = models
@@ -22,7 +22,7 @@ async function fetchAndStoreData(
       console.log(
         startDate,
         '',
-        moment(startDate).endOf('month').format('YYYY-MM-DD 15:30'),
+        moment(startDate).endOf('month').format('YYYY-MM-DD 15:30')
       )
 
       const response = await smart_api.getCandleData({
@@ -83,6 +83,6 @@ async function fetchAndStoreData(
 //   52466.25, - Low
 //   52586.95, - Close
 //   0
-//   ]
+// ]
 
 export default fetchAndStoreData
