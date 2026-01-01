@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon app.js 8080",
     "dev": "nodemon -e js --exec babel-node app.js  --require dotenv/config",
-    "import:dec": "npx babel-node --require dotenv/config scripts/importNiftyDecember.js"
+    "import:dec": "npx babel-node --require dotenv/config scripts/importNiftyDecember.js",
+    "feed:realtime": "npx babel-node --require dotenv/config scripts/feedRealtimeData.js"
   },
   "repository": {
     "type": "git",
@@ -30,6 +31,7 @@
   "homepage": "https://github.com/maanavshah/stock-market-india#readme",
   "dependencies": {
     "axios": "0.18.1",
+    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.16.4",
     "json2csv": "^6.0.0-alpha.2",
@@ -39,7 +41,9 @@
     "pg": "^8.12.0",
     "sequelize": "^6.37.3",
     "smartapi-javascript": "^1.0.23",
-    "tulind": "^0.8.20"
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "technicalindicators": "^3.1.0"
   },
   "devDependencies": {
     "@babel/cli": "^7.17.6",

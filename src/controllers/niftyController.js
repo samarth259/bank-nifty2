@@ -131,7 +131,8 @@ export async function createNiftyDataHandler(req, res) {
       return res.status(400).json({ error: 'Missing required fields: script and timeframe' })
     }
     const created = await createNiftyData(req.body)
-    return res.json({ status: 'ok', data: created })
+    const rsi = created.indicators?.rsi || null
+    return res.json({ status: 'ok', rsi, data: created })
   } catch (err) {
     console.error('Error inserting nifty data', err)
     return res.status(500).json({ error: err.message || 'internal error' })

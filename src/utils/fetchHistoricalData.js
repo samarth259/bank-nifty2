@@ -1,6 +1,6 @@
 import { SmartAPI, WebSocket, WebSocketV2 } from 'smartapi-javascript'
 import moment from 'moment'
-import models from '../models/index'
+import models from '../models/index.js'
 
 let smart_api = new SmartAPI({
   api_key: 'HmfhgMkd',
